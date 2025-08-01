@@ -1,0 +1,241 @@
+// Get the value of a Contact's first name   
+var firstName = formContext.getAttribute("firstname").getValue();
+
+// Set the Contact's first name to Joe
+    formContext.getAttribute("firstname").setValue("Joe");
+
+Get the text of a Lookup field
+
+  // Get the Parent Company name of a Contact
+    var companyName = formContext.getAttribute("parentcustomerid").getValue()[0].name;
+
+Set the value and text of a Lookup field
+  var id = formContext.getAttribute("primarycustomerid").getValue()[0].id;
+
+    // Get the Company Name
+    var name = formContext.getAttribute("primarycustomerid").getValue()[0].name;
+
+    // Set the entity type - Account, Contact, Lead, Opportunity, etc. 
+    var entityType = "Account";
+
+    // If the ID isn't null, then create a variable to store the new Object
+    if (id != null) {
+        var lookupVal = new Array();
+        lookupVal[0] = new Object();
+        lookupVal[0].id = guid;
+        lookupVal[0].name = name;
+        lookupVal[0].entityType = entityType;
+    
+        // Set the value of the custom "Parent Customer 2" field
+        formContext.getAttribute("new_parentcustomerid2").setValue(lookupVal);
+
+Get the value of a Numeric field
+
+
+   var age = formContext.getAttribute("new_age").getValue();
+
+Set the value of a Numeric field
+  formContext.getAttribute("new_age").setValue(25);
+    
+    // Set the Contact's age to a variable
+    var age = 25;
+    Xrm.Page.data.entity.attributes.get("new_age").setValue(age);
+
+Get the value of a Bit field
+
+
+  // Get the value of a custom "Is Decision Maker" checkbox on a Contact
+    var decisionMaker = formContext.getAttribute("new_isDecisionMaker").getValue();
+
+    // checked will return 1; unchecked will return 0;
+SET the value of a Bit field
+
+    // Set the value of a custom "Is Decision Maker" checkbox to checked
+    formContext.getAttribute("new_isDecisionMaker").setValue(1);
+
+    // Set the value of a custom "Is Decision Maker" checkbox to unchecked
+    formContext.getAttribute("new_isDecisionMaker").setValue(0);
+
+
+Get the database value and text of an Option Set
+
+  // Get the database value of the Opportunity Status Reason field
+    var statusReason = formContext.getAttribute("statuscode").getValue();
+
+    // Get the text of the Opportunity Status Reason field
+    var statusReason = formContext.getAttribute("statuscode").getText();
+
+Set the text and value of an Option Set
+
+ // Set the value of the Opportunity Status Reason field
+
+    // Note: Option Set fields are set based on the database id, rather than the name
+    formContext.getAttribute("statuscode").setValue(100000001);
+
+    // Set the value of the Opportunity Status Reason field to a variable
+    var statusReasonId = 100000001;
+    formContext.getAttribute("statuscode").setValue(statusReasonId);
+
+Get the value of a Date field (01/31/2018 or 31/01/2018)
+
+
+// Get the value of the Opportunity Est. Close Date 
+    var date = formContext.getAttribute("estimatedclosedate").getValue();
+    if (date != null) {
+        var day = date.getDate();
+        var month = date.getMonth();
+        var year = date.getFullYear();
+        month++;
+  
+        // Add leading 0's to single digit days and months
+        if (day < 10) {day = "0" + day;}
+        if (month < 10) {month = "0" + month;}
+  
+        // Create a variable with the formatted date as MM/DD/YYYY
+        var formattedDate = month + "/" + day + "/" + year;
+        
+        // Create a variable with the formatted date as DD/MM/YYYY
+        //var formattedDate = date + "/" + month + "/" + year;
+
+
+Show/hide form sections
+
+
+// Create variables for the tab an section
+    var tab=formContext.ui.tabs.get("TabName");
+    var section = tab.sections.get("SectionName");
+
+    // Hide a section
+    section.setVisible(false); 
+
+    // Show a section
+    section.setVisible(true);
+
+Show/hide form fields
+
+/ Show a form field
+    formContext.getControl("new_formField").setVisible(true);
+
+    // Hide a form field
+    formContext.getControl("new_formField").setVisible(false);
+
+
+Set field requirement level
+
+// Set Opportunity Est. Close Date as optional
+    formContext.getAttribute("estimatedclosedate").setRequiredLevel("none");
+
+    // Set Opportunity Est. Close Date as required
+    formContext.getAttribute("estimatedclosedate").setRequiredLevel("required");
+
+
+Use the value of an Option Set to set up form
+function setCustomFormLayout(e){
+    
+    // Consider using Business Rules before using this code
+    
+    // Get the Form Context
+    var formContext = e.getFormContext();
+
+    // This example assumes a company uses the same Opportunity form, 
+    // but shows/hides sections and makes fields required/optional based
+    // on the value of a new_division field
+
+    // hook this up to the onLoad event and the onChange event of the new_division field
+
+    // Create variables for the form sections
+    var tab = formContext.ui.tabs.get("tab_division");
+    var sectionComputers = tab.sections.get("section_computers");
+    var sectionMonitors = tab.sections.get("section_monitors");
+    var sectionPeripherals = tab.sections.get("section_peripherals");
+    
+    // Set all sections as hidden
+    sectionComputers.setVisible(false);
+    sectionMonitors.setVisible(false);
+    sectionPeripherals.setVisible(false);
+    
+    // Set all required fields as not required
+    formContext.getAttribute("new_computerField").setRequiredLevel("none");
+    formContext.getAttribute("new_monitorField").setRequiredLevel("none");
+    formContext.getAttribute("new_peripheralField").setRequiredLevel("none");
+    
+    // Get the text of the Division field 
+    var division = formContext.getAttribute("new_division").getText();
+    
+    // Make sure Division is populated
+    if (division != null) {
+    
+        // Use a switch statement to set up the form for each division
+        switch(division) {
+        
+            // Computer division
+            case "Computers":
+            sectionComputers.setVisible(true);
+            formContext.getAttribute("new_computerField").setRequiredLevel("required");
+            break;
+            
+            // Monitor division
+            case "Monitors":
+            sectionMonitors.setVisible(true);
+            formContext.getAttribute("new_monitorField").setRequiredLevel("required");
+            break;
+            
+            // Peripherals division
+            case "Peripherals":
+            sectionPeripherals.setVisible(true);
+            formContext.getAttribute("new_peripheralField").setRequiredLevel("required");
+            break;
+        }
+    }
+}
+
+
+
+
+Open a specific form based on a field value
+
+
+
+function openSpecificForm(e){
+    
+    // Get the Form Context
+    var formContext = e.getFormContext();
+
+    //if the form is update form
+    if (formContext.ui.getFormType()==2) {
+        
+        // variable to store the name of the form
+        var lblForm;
+    
+        // get the value picklist field
+        var relType = formContext.getAttribute("customertypecode").getValue();
+    
+        // switch statement to assign the form to the picklist value
+        // change the switch statement based on the forms numbers and picklist values
+        switch (relType) {
+            case 1:
+                lblForm = "Information1";
+                break;
+            case 2:
+                lblForm = "Information2";
+                break;
+            default:
+                lblForm = "Information";
+        }
+        
+        //check if the current form is form need to be displayed based on the value
+        if (formContext.ui.formSelector.getCurrentItem().getLabel() != lblForm) {
+            var items = Xrm.Page.ui.formSelector.items.get();
+            for (var i in items) {
+                var item = items[i];
+                var itemId = item.getId();
+                var itemLabel = item.getLabel()
+    
+                if (itemLabel == lblForm) {
+                    //navigate to the form
+                    item.navigate();
+                } 
+            }
+        } 
+    }
+} 
